@@ -1386,6 +1386,11 @@ export function getCountryAuthorityInfo(country: CountryInfo): CountryAuthorityI
   };
 }
 
+/** True when a country has hand-written rejection reasons (the rest fall back to a generic template). */
+export function hasCountrySpecificRejectionReasons(code: string): boolean {
+  return Boolean(COUNTRY_SPECIFIC_REJECTION_REASONS[(code || '').toUpperCase()]);
+}
+
 export function getCountryRejectionReasons(country: CountryInfo): CountryRejectionReason[] {
   const custom = COUNTRY_SPECIFIC_REJECTION_REASONS[country.code.toUpperCase()];
   if (custom) return custom;

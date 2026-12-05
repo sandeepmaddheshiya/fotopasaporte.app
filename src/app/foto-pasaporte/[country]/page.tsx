@@ -13,6 +13,7 @@ import {
   getCountryRejectionReasons,
   getCountryFAQs,
   isIndexableCountry,
+  hasCountrySpecificRejectionReasons,
   getRegionalCluster,
   COUNTRY_META_OVERRIDES,
   OFFICE_PHOTO_CAPTURE,
@@ -39,11 +40,9 @@ import {
   Info,
   HelpCircle,
   Sparkles,
-  Printer,
   CalendarCheck,
   Eye,
   Sliders,
-  Camera,
 } from 'lucide-react';
 
 interface CountryPageProps {
@@ -227,12 +226,13 @@ export default async function CountryPage({ params }: CountryPageProps) {
               </h1>
 
               <p className="mt-3 text-[15px] sm:text-[18px] leading-relaxed text-[#6E6E73]">
-                Guía oficial y herramienta online para recortar y ajustar tu fotografía con las medidas oficiales de{' '}
+                Medidas (
                 <strong className="text-[#1D1D1F]">
                   {primaryDoc.widthMm} × {primaryDoc.heightMm} mm
                 </strong>
-                , fondo {primaryDoc.backgroundColor.toLowerCase()} y proporción biométrica según las normas de{' '}
-                <span className="text-[#1D1D1F]">{auth.authorityName}</span>.
+                ), fondo y requisitos de la foto según{' '}
+                <span className="text-[#1D1D1F]">{auth.authorityName}</span>, con enlace a la fuente oficial y fecha de
+                verificación. FotoPasaporte.app es una herramienta independiente, no un organismo oficial.
               </p>
 
               <p className="mt-3 text-[13px] text-[#6E6E73]">
@@ -614,7 +614,9 @@ export default async function CountryPage({ params }: CountryPageProps) {
         </div>
       </section>
 
-      {/* 7. Critical Section: 6 Common Rejection Reasons in this Country */}
+      {/* 7. Rejection reasons — only for countries with hand-written, country-specific reasons.
+          The generic fallback was near-identical across pages (core-update "look-alike" risk). */}
+      {hasCountrySpecificRejectionReasons(country.code) && (
       <section className="bg-white py-16 sm:py-24 border-t border-[#E5E5EA]">
         <div className="mx-auto max-w-[1200px] px-4 sm:px-6">
           <div className="mx-auto max-w-2xl text-center">
@@ -623,10 +625,10 @@ export default async function CountryPage({ params }: CountryPageProps) {
               <span>Evita retrasos en tu trámite</span>
             </div>
             <h2 className="mt-2 text-[28px] font-semibold tracking-tight text-[#1D1D1F] sm:text-[36px]">
-              6 Errores frecuentes por los que se rechazan fotos en {country.name}
+              Errores frecuentes por los que se rechazan fotos en {country.name}
             </h2>
             <p className="mt-3 text-[16px] text-[#6E6E73]">
-              Los consulados y oficinas de pasaportes aplican validaciones algorítmicas estrictas. Conoce los motivos más comunes de denegación:
+              Motivos de rechazo habituales según la normativa de {country.name}:
             </p>
           </div>
 
@@ -670,60 +672,20 @@ export default async function CountryPage({ params }: CountryPageProps) {
           </div>
         </div>
       </section>
+      )}
 
-      {/* 8. Clothing, Contrast & Printing Guide */}
-      <section className="bg-[#F5F5F7] py-16 sm:py-24 border-t border-[#E5E5EA]">
-        <div className="mx-auto max-w-[1200px] px-4 sm:px-6">
-          <div className="mx-auto max-w-3xl space-y-6">
-            {/* Take photo at home guide card (L-27) */}
-            <div className="rounded-3xl border border-[#D2D2D7] bg-white p-6 sm:p-8 shadow-xs">
-              <div className="flex items-center gap-2 text-[12px] font-semibold tracking-wider text-[#0071E3] uppercase">
-                <Camera className="h-4 w-4" />
-                <span>Fotografía con Smartphone</span>
-              </div>
-              <h3 className="mt-2 text-[20px] font-semibold text-[#1D1D1F]">
-                ¿Cómo hacer la foto para el pasaporte de {country.name} en casa?
-              </h3>
-              <p className="mt-2 text-[14px] leading-relaxed text-[#6E6E73]">
-                Puedes hacer la foto con la cámara de tu teléfono móvil frente a una pared lisa y con luz natural difusa. Aprende los trucos de distancia, iluminación y postura en nuestra guía sobre{' '}
-                <Link
-                  href="/como-hacer-foto-pasaporte-en-casa"
-                  className="font-semibold text-[#0071E3] hover:underline"
-                >
-                  cómo tomar la foto en casa
-                </Link>{' '}
-                antes de calibrar el encuadre biométrico en nuestra herramienta.
-              </p>
-            </div>
-
-            {/* Printing Guide Card */}
-            <div className="rounded-3xl border border-[#D2D2D7] bg-white p-6 sm:p-8 shadow-xs">
-              <div className="flex items-center gap-2 text-[12px] font-semibold tracking-wider text-[#0071E3] uppercase">
-                <Printer className="h-4 w-4" />
-                <span>Guía de Impresión en Papel</span>
-              </div>
-              <h3 className="mt-2 text-[20px] font-semibold text-[#1D1D1F]">
-                Cómo imprimir tu foto con las medidas exactas de {country.name}
-              </h3>
-              <p className="mt-2 text-[14px] leading-relaxed text-[#6E6E73]">
-                Si vas a presentar tu solicitud presencialmente en el consulado o comisaría, utiliza la función <strong>«Preparar hoja para imprimir»</strong> de FotoPasaporte.app:
-              </p>
-              <div className="mt-4 grid grid-cols-1 sm:grid-cols-3 gap-4 text-[13px]">
-                <div className="rounded-2xl bg-[#F5F5F7] p-4">
-                  <span className="font-semibold text-[#1D1D1F] block mb-1">Tamaño de papel</span>
-                  <p className="text-[#6E6E73]">Hoja de impresión (A4 o 10 × 15 cm) con múltiples copias idénticas y marcas de corte.</p>
-                </div>
-                <div className="rounded-2xl bg-[#F5F5F7] p-4">
-                  <span className="font-semibold text-[#1D1D1F] block mb-1">Ajuste de impresora</span>
-                  <p className="text-[#6E6E73]">Selecciona siempre <strong>«Escala 100%»</strong> o «Tamaño real». No elijas «Ajustar a página» para evitar cambios de proporción.</p>
-                </div>
-                <div className="rounded-2xl bg-[#F5F5F7] p-4">
-                  <span className="font-semibold text-[#1D1D1F] block mb-1">Tipo de papel</span>
-                  <p className="text-[#6E6E73]">Papel fotográfico brillante (glossy) o satinado mate de alta densidad a 300 DPI, sin granulado.</p>
-                </div>
-              </div>
-            </div>
-          </div>
+      {/* 8. Home photo & printing — one line linking the dedicated guides (the full cards were identical on every page) */}
+      <section className="bg-[#F5F5F7] py-10 border-t border-[#E5E5EA]">
+        <div className="mx-auto max-w-3xl px-4 sm:px-6 text-[15px] leading-relaxed text-[#424245]">
+          ¿Vas a hacer la foto tú mismo? Consulta{' '}
+          <Link href="/como-hacer-foto-pasaporte-en-casa" className="font-semibold text-[#0071E3] hover:underline">
+            cómo hacer la foto de pasaporte en casa con el móvil
+          </Link>{' '}
+          y{' '}
+          <Link href="/donde-sacar-foto-pasaporte" className="font-semibold text-[#0071E3] hover:underline">
+            dónde imprimirla o si te la toman en la oficina
+          </Link>
+          .
         </div>
       </section>
 

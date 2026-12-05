@@ -2,6 +2,8 @@ import React from 'react';
 import type { Metadata } from 'next';
 import Link from 'next/link';
 import { Header } from '@/components/Header';
+import { COUNTRIES_DATA } from '@/data/countries';
+import { SIZE_FORMATS, getCountriesForFormat } from '@/data/size-formats';
 import { Footer } from '@/components/Footer';
 import {
   ShieldCheck,
@@ -23,7 +25,7 @@ export const metadata: Metadata = {
   openGraph: {
     title: 'Medidas del pasaporte y de la foto en cm (tamaño oficial)',
     description:
-      'Guía oficial de dimensiones de fotos de pasaporte (35×45 mm, 2×2", 50×70 mm, 33×48 mm), tamaño de libreta en cm y diferencias entre visa, pasaporte y foto carnet.',
+      'Guía de dimensiones de fotos de pasaporte (35×45 mm, 2×2", 50×70 mm, 33×48 mm), tamaño de libreta en cm y diferencias entre visa, pasaporte y foto carnet.',
     url: 'https://fotopasaporte.app/medidas-foto-pasaporte',
     type: 'article',
     locale: 'es_ES',
@@ -396,6 +398,10 @@ const FAQS = [
 ];
 
 export default function MedidasPasaportePage() {
+  // Computed from countries.json (replaces an unsourced "98%" claim).
+  const countriesUsingMainFormats = new Set(
+    SIZE_FORMATS.flatMap((f) => getCountriesForFormat(f).map((m) => m.country.code))
+  ).size;
   const jsonLd = {
     '@context': 'https://schema.org',
     '@graph': [
@@ -404,7 +410,7 @@ export default function MedidasPasaportePage() {
         '@id': 'https://fotopasaporte.app/medidas-foto-pasaporte#article',
         headline: 'Medidas de Foto de Pasaporte y Tamaño Oficial (cm, mm, px): Guía Completa 2026',
         description:
-          'Guía oficial y técnica sobre las dimensiones de la foto de pasaporte en cm, mm y píxeles, medidas de la libreta física de pasaporte (12,5 × 8,8 cm) y diferencias con foto carnet, cédula y visas.',
+          'Guía técnica sobre las dimensiones de la foto de pasaporte en cm, mm y píxeles, medidas de la libreta física de pasaporte (12,5 × 8,8 cm) y diferencias con foto carnet, cédula y visas.',
         mainEntityOfPage: {
           '@type': 'WebPage',
           '@id': 'https://fotopasaporte.app/medidas-foto-pasaporte',
@@ -485,7 +491,7 @@ export default function MedidasPasaportePage() {
         <header className="border-b border-[#E5E5EA] pb-10">
           <div className="inline-flex items-center gap-2 rounded-full bg-[#0071E3]/10 px-3 py-1 text-[12px] font-semibold tracking-wide text-[#0071E3]">
             <Sparkles className="h-3.5 w-3.5" />
-            <span>GUÍA OFICIAL 2026 · NORMATIVA OACI / ICAO DOC 9303</span>
+            <span>GUÍA 2026 · BASADA EN LA NORMA OACI / ICAO DOC 9303</span>
           </div>
 
           <h1 className="mt-4 text-[30px] font-bold tracking-tight text-[#1D1D1F] sm:text-[44px] sm:leading-[1.15]">
@@ -529,7 +535,7 @@ export default function MedidasPasaportePage() {
             Los 4 Grandes Estándares de Medidas en el Mundo
           </h2>
           <p className="mt-2 text-[15px] text-[#6E6E73]">
-            El 98% de los países del mundo utilizan uno de estos cuatro formatos oficiales para sus pasaportes y visados.
+            Según nuestra base de requisitos, {countriesUsingMainFormats} de {COUNTRIES_DATA.length} países usan al menos uno de estos cuatro formatos para su pasaporte o visado.
           </p>
 
           <div className="mt-6 grid grid-cols-1 gap-5 sm:grid-cols-2 lg:grid-cols-4">
